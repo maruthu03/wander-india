@@ -1,55 +1,601 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Wander India - Explore</title>
+
 <style>
-  * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; font-family:Arial,sans-serif;
-         background:linear-gradient(180deg,#0b3d2e 0%,#1b7f5c 50%,#46c2a5 100%); }
-  header { display:flex; justify-content:space-between; align-items:center;
-           padding:14px 24px; background:rgba(255,255,255,.92);
-           box-shadow:0 4px 15px rgba(0,0,0,.25); }
-  header h1 { margin:0; font-size:22px; color:#0b5d45; }
-  .user { display:flex; align-items:center; gap:12px; }
-  #hello { font-weight:bold; color:#0b3d2e; }
-  .logout { padding:8px 14px; border:none; border-radius:8px;
-            background:#7a8f88; color:#fff; cursor:pointer; }
-  .layout { display:flex; min-height:calc(100vh - 64px); }
-  nav { width:190px; padding:20px 14px; display:flex; flex-direction:column; gap:12px;
-        background:rgba(255,255,255,.15); }
-  nav a { padding:12px; border-radius:10px; font-size:15px; text-decoration:none;
-          background:#fff; color:#0b5d45; }
-  nav a:hover { background:#d9f2e8; }
-  main { flex:1; padding:24px; color:#fff; }
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+    radial-gradient(circle at 50% 40%, #17634a, transparent 60%),
+    linear-gradient(135deg, #061e18, #0b4935, #06291f);
+    overflow-x: hidden;
+}
+
+/* Background particles */
+
+.particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #b7ffe1;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #8effc9;
+    animation: sparkle 5s infinite ease-in-out;
+}
+
+@keyframes sparkle {
+    0%, 100% {
+        opacity: 0.15;
+        transform: translateY(0);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-35px);
+    }
+}
+
+/* Header */
+
+header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 35px;
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
+
+header h1 {
+    color: #0b5d45;
+    font-size: 23px;
+    letter-spacing: 1px;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#hello {
+    color: #0b4935;
+    font-weight: bold;
+}
+
+.logout {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 20px;
+    background: #54796b;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.logout:hover {
+    background: #143e30;
+}
+
+/* Main section */
+
+main {
+    position: relative;
+    z-index: 1;
+    min-height: calc(100vh - 65px);
+    padding: 55px 25px;
+    text-align: center;
+}
+
+.heading {
+    animation: fadeDown 1s ease;
+}
+
+.heading h2 {
+    font-size: clamp(28px, 4vw, 42px);
+    margin-bottom: 14px;
+    color: #ffffff;
+    text-shadow: 0 0 20px rgba(114,255,188,0.5);
+}
+
+.heading p {
+    color: #b8e9d2;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+@keyframes fadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Adventure cards */
+
+.cards {
+    max-width: 1100px;
+    margin: 65px auto 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+}
+
+.card {
+    position: relative;
+    min-height: 340px;
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 27px 22px;
+    text-align: left;
+    text-decoration: none;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: linear-gradient(
+        160deg,
+        rgba(255,255,255,0.18),
+        rgba(0,0,0,0.65)
+    );
+    box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+    transition:
+        transform 0.45s ease,
+        box-shadow 0.45s ease,
+        border 0.45s ease;
+    animation: floatCard 4s ease-in-out infinite;
+}
+
+.card:nth-child(2) {
+    animation-delay: 0.7s;
+}
+
+.card:nth-child(3) {
+    animation-delay: 1.4s;
+}
+
+@keyframes floatCard {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-9px);
+    }
+}
+
+/* Card background artwork */
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    z-index: -2;
+    transition: transform 0.7s ease;
+}
+
+.kids::before {
+    background-image:
+    linear-gradient(to top, #063b27, transparent 85%),
+    url("https://images.unsplash.com/photo-1448375240586-882707db888b?w=900");
+}
+
+.adventure::before {
+    background-image:
+    linear-gradient(to top, #092c42, transparent 85%),
+    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900");
+}
+
+.spiritual::before {
+    background-image:
+    linear-gradient(to top, #492b10, transparent 85%),
+    url("https://images.unsplash.com/photo-1606293926075-69a00dbfde81?w=900");
+}
+
+/* Dark overlay */
+
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.9),
+        rgba(0,0,0,0.05) 90%
+    );
+    z-index: -1;
+}
+
+/* Hover animation */
+
+.card:hover {
+    transform: translateY(-15px) scale(1.035);
+    box-shadow:
+        0 25px 50px rgba(0,0,0,0.5),
+        0 0 25px rgba(112,255,190,0.25);
+    border-color: #8dffd0;
+}
+
+.card:hover::before {
+    transform: scale(1.12);
+}
+
+/* Card content */
+
+.level {
+    display: inline-block;
+    width: fit-content;
+    padding: 7px 13px;
+    margin-bottom: 15px;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.card h3 {
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.card p {
+    font-size: 14px;
+    color: #e2f4eb;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+/* Enter button */
+
+.enter {
+    display: inline-block;
+    width: fit-content;
+    padding: 11px 22px;
+    border-radius: 25px;
+    background: white;
+    color: #124a36;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+.card:hover .enter {
+    background: #a7ffd2;
+    transform: translateX(7px);
+}
+
+/* Footer */
+
+footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 25px;
+    color: #a8d8c2;
+    font-size: 12px;
+}
+
+/* MUSIC BUTTON */
+
+.music-button {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 10;
+    padding: 13px 20px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 30px;
+    background: rgba(10,60,43,0.92);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.35);
+    transition: 0.3s;
+}
+
+.music-button:hover {
+    background: #167b55;
+    transform: translateY(-4px);
+    box-shadow: 0 0 20px rgba(125,255,190,0.4);
+}
+
+.music-button.playing {
+    border-color: #a7ffd2;
+    color: #a7ffd2;
+}
+
+/* Mobile responsive */
+
+@media(max-width: 800px) {
+
+    .cards {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+        margin-top: 40px;
+    }
+
+    .card {
+        min-height: 300px;
+    }
+
+    header {
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 17px;
+    }
+
+    main {
+        padding: 40px 18px;
+    }
+
+    .music-button {
+        bottom: 15px;
+        right: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
 </style>
 </head>
+
 <body>
+
+<div class="particles" id="particles"></div>
+
 <header>
-  <h1>Wander India - Explore</h1>
-  <div class="user">
-    <span id="hello"></span>
-    <button class="logout" onclick="logout()">Logout</button>
-  </div>
+
+    <h1>Wander India ?</h1>
+
+    <div class="user">
+        <span id="hello"></span>
+
+        <button class="logout" onclick="logout()">
+            Logout
+        </button>
+    </div>
+
 </header>
 
-<div class="layout">
-  <nav>
-    <a href="kids.html">Kids</a>
-    <a href="adventurous.html">Adventurous</a>
-    <a href="spiritual.html">Spiritual</a>
-  </nav>
-  <main>
-    <p>District selection will come here.</p>
-  </main>
-</div>
+<main>
+
+    <div class="heading">
+
+        <h2>Choose Your Adventure ?</h2>
+
+        <p>
+            Three worlds. Endless discoveries.
+            Your journey begins here!
+        </p>
+
+    </div>
+
+    <div class="cards">
+
+        <!-- KIDS -->
+
+        <a href="kids.html" class="card kids">
+
+            <span class="level">
+                ? LEVEL 01
+            </span>
+
+            <h3>?? Kids World</h3>
+
+            <p>
+                Enter a magical world of fun,
+                wonders and exciting discoveries!
+            </p>
+
+            <span class="enter">
+                ENTER WORLD ?
+            </span>
+
+        </a>
+
+        <!-- ADVENTUROUS -->
+
+        <a href="adventurous.html" class="card adventure">
+
+            <span class="level">
+                ? LEVEL 02
+            </span>
+
+            <h3>?? Adventure</h3>
+
+            <p>
+                Explore unknown destinations,
+                discover hidden places and take challenges!
+            </p>
+
+            <span class="enter">
+                START EXPLORING ?
+            </span>
+
+        </a>
+
+        <!-- SPIRITUAL -->
+
+        <a href="spiritual.html" class="card spiritual">
+
+            <span class="level">
+                ? LEVEL 03
+            </span>
+
+            <h3>?? Spiritual World</h3>
+
+            <p>
+                Discover India's temples,
+                heritage, culture and sacred places!
+            </p>
+
+            <span class="enter">
+                BEGIN JOURNEY ?
+            </span>
+
+        </a>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Wander India | Explore Beyond Imagination
+</footer>
+
+<!-- LOCAL MP3 FANTASY BACKGROUND MUSIC -->
+
+<audio id="bgMusic" loop preload="metadata">
+    <source src="fantasy-adventure-bgm.mp3" type="audio/mpeg">
+    Your browser does not support audio playback.
+</audio>
+
+<button class="music-button" id="musicButton" onclick="toggleMusic()">
+    ? Enable Music
+</button>
 
 <script>
-const u = JSON.parse(sessionStorage.getItem("user") || "null");
-if (!u) { window.location.href = "index.html"; }
-else { document.getElementById("hello").innerText = "Welcome, " + u.name; }
-function logout(){ sessionStorage.removeItem("user"); window.location.href = "index.html"; }
+
+// LOGIN CHECK
+
+const u = JSON.parse(
+    sessionStorage.getItem("user") || "null"
+);
+
+if (!u) {
+    window.location.href = "index.html";
+} else {
+    document.getElementById("hello").innerText =
+        "Welcome, " + u.name;
+}
+
+
+// LOGOUT
+
+function logout() {
+    sessionStorage.removeItem("user");
+    window.location.href = "index.html";
+}
+
+
+// ANIMATED PARTICLES
+
+const particleBox = document.getElementById("particles");
+
+for (let i = 0; i < 35; i++) {
+
+    const particle = document.createElement("div");
+
+    particle.className = "particle";
+
+    particle.style.left = Math.random() * 100 + "%";
+    particle.style.top = Math.random() * 100 + "%";
+
+    particle.style.animationDelay =
+        Math.random() * 5 + "s";
+
+    particle.style.animationDuration =
+        (3 + Math.random() * 5) + "s";
+
+    particleBox.appendChild(particle);
+}
+
+
+// LOCAL MP3 FANTASY BACKGROUND MUSIC
+
+const bgMusic = document.getElementById("bgMusic");
+const musicButton = document.getElementById("musicButton");
+
+// Set background music volume to 22%
+
+bgMusic.volume = 0.22;
+
+
+// MUSIC ON / OFF
+
+async function toggleMusic() {
+
+    if (bgMusic.paused) {
+
+        try {
+
+            await bgMusic.play();
+
+            musicButton.innerText = "? Music ON";
+            musicButton.classList.add("playing");
+
+        } catch (error) {
+
+            alert(
+                "Music file could not be played. Make sure fantasy-adventure-bgm.mp3 is in the same folder as home.html."
+            );
+
+        }
+
+    } else {
+
+        bgMusic.pause();
+
+        musicButton.innerText = "? Enable Music";
+        musicButton.classList.remove("playing");
+
+    }
+
+}
+
+
+// Keep the button label correct when music plays or pauses.
+
+bgMusic.addEventListener("pause", function () {
+    musicButton.innerText = "? Enable Music";
+    musicButton.classList.remove("playing");
+});
+
+bgMusic.addEventListener("play", function () {
+    musicButton.innerText = "? Music ON";
+    musicButton.classList.add("playing");
+});
+
 </script>
+
 </body>
 </html>
