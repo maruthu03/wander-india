@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Login Demo</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         font-family:Arial,sans-serif; background:linear-gradient(135deg,#667eea,#764ba2); }
+  .card { background:#fff; padding:30px; border-radius:16px; width:340px;
+          box-shadow:0 10px 30px rgba(0,0,0,.25); text-align:center; }
+  input { width:90%; padding:10px; margin:6px 0; border:1px solid #ccc; border-radius:8px; }
+  button { padding:10px 18px; margin:6px 4px; border:none; border-radius:8px;
+           background:#667eea; color:#fff; cursor:pointer; }
+  button.alt { background:#999; }
+  #msg { color:#c0392b; min-height:20px; }
+  #timer { font-size:38px; font-weight:bold; color:#764ba2; }
+  canvas { width:100%; background:#f4f4fb; border-radius:8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="loginBox">
+    <h2>Login</h2>
+    <input id="lu" placeholder="User ID"><br>
+    <input id="lp" type="password" placeholder="Password"><br>
+    <button onclick="login()">Login</button>
+    <button class="alt" onclick="showNew()">New User</button>
+  </div>
+
+  <div id="newBox" style="display:none">
+    <h2>New User</h2>
+    <input id="nn" placeholder="Name"><br>
+    <input id="na" type="number" placeholder="Age"><br>
+    <input id="nu" placeholder="User ID"><br>
+    <input id="np" type="password" placeholder="Password"><br>
+    <button onclick="saveUser()">Save</button>
+    <button class="alt" onclick="showLogin()">Back</button>
+  </div>
+
+  <div id="dash" style="display:none">
+    <h2 id="welcome"></h2>
+    <p>Total time in app</p>
+    <div id="timer">0 s</div>
+    <canvas id="chart" width="300" height="120"></canvas><br>
+    <button class="alt" onclick="logout()">Logout</button>
+  </div>
+
+  <p id="msg"></p>
+</div>
+
+<script>
+const db = supabase.createClient(
+  "https://aefwziwjgjqkapthcefs.supabase.co",
+  "sb_publishable_o4YpdQamldbuGgUoPy0f2w_CLv4kjyn"
+);
+const msg = t => document.getElementById("msg").innerText = t;
+let current = null, total = 0, points = [], tick = null;
+
+function showNew(){ loginBox.style.display="none"; newBox.style.display="block"; msg(""); }
+function showLogin(){ newBox.style.display="none"; dash.style.display="none"; loginBox.style.display="block"; msg(""); }
+
+async function saveUser(){
+  const { error } = await db.from("users").insert({
+    name: nn.value, age: Number(na.value), user_id: nu.value, password: np.value
+  });
+  if (error) msg(error.code === "23505" ? "User ID already taken" : error.message);
+  else { msg("Saved. You can login now."); showLogin(); }
+}
+
+async function login(){
+  const { data, error } = await db.from("users")
+    .select("name,user_id,usage_seconds")
+    .eq("user_id", lu.value).eq("password", lp.value);
+  if (error) return msg(error.message);
+  if (!data.length) return msg("Wrong user ID or password");
+  current = data[0];
+  total = current.usage_seconds || 0;
+  points = [total];
+  welcome.innerText = "Welcome, " + current.name + " (" + current.user_id + ")";
+  loginBox.style.display = "none";
+  dash.style.display = "block";
+  msg("");
+  draw();
+  tick = setInterval(() => {
+    total++;
+    points.push(total);
+    if (points.length > 60) points.shift();
+    timer.innerText = total + " s";
+    draw();
+    if (total % 10 === 0) store();
+  }, 1000);
+  timer.innerText = total + " s";
+}
+
+async function store(){
+  if (!current) return;
+  await db.from("users").update({ usage_seconds: total }).eq("user_id", current.user_id);
+}
+
+async function logout(){
+  clearInterval(tick);
+  await store();
+  current = null;
+  showLogin();
+}
+
+window.addEventListener("beforeunload", () => { if (current) store(); });
+
+function draw(){
+  const c = chart.getContext("2d");
+  c.clearRect(0, 0, 300, 120);
+  const min = Math.min(...points), max = Math.max(...points, min + 1);
+  c.strokeStyle = "#764ba2"; c.lineWidth = 2; c.beginPath();
+  points.forEach((v, i) => {
+    const x = (i / Math.max(points.length - 1, 1)) * 290 + 5;
+    const y = 110 - ((v - min) / (max - min)) * 100;
+    i ? c.lineTo(x, y) : c.moveTo(x, y);
+  });
+  c.stroke();
+}
+</script>
+</body>
+</html>
