@@ -7,21 +7,26 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
-         font-family:Arial,sans-serif; overflow:hidden;
-         background:linear-gradient(180deg,#0b3d2e 0%,#1b7f5c 50%,#46c2a5 100%); }
-  .fall { position:fixed; top:-40%; width:6px; height:40%; border-radius:6px;
-          background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.55));
-          animation:drop linear infinite; z-index:0; }
-  @keyframes drop { to { transform:translateY(300vh); } }
-  .fall:nth-child(1){left:8%;animation-duration:3s}
-  .fall:nth-child(2){left:20%;animation-duration:4.5s;animation-delay:1s}
-  .fall:nth-child(3){left:33%;animation-duration:3.5s;animation-delay:.5s}
-  .fall:nth-child(4){left:47%;animation-duration:5s;animation-delay:2s}
-  .fall:nth-child(5){left:60%;animation-duration:3.2s;animation-delay:1.5s}
-  .fall:nth-child(6){left:72%;animation-duration:4.2s}
-  .fall:nth-child(7){left:85%;animation-duration:3.8s;animation-delay:.8s}
-  .fall:nth-child(8){left:94%;animation-duration:4.8s;animation-delay:2.5s}
-  .card { position:relative; z-index:1; background:rgba(255,255,255,.92); padding:30px;
+         font-family:Arial,sans-serif; overflow:hidden; background:#0b2a20; }
+
+  /* Background image with slow zoom */
+  .bg { position:fixed; inset:0; z-index:0;
+        background:url("index_page_image.png") center/cover no-repeat;
+        animation:zoom 22s ease-in-out infinite alternate; }
+  @keyframes zoom { from { transform:scale(1); } to { transform:scale(1.1); } }
+
+  /* Dark shade so the card and text stay readable */
+  .shade { position:fixed; inset:0; z-index:1;
+           background:linear-gradient(180deg,rgba(4,20,14,.55) 0%,rgba(4,20,14,.35) 50%,rgba(4,20,14,.65) 100%); }
+
+  /* Floating glow dots */
+  .spark { position:fixed; z-index:2; border-radius:50%; pointer-events:none;
+           background:radial-gradient(circle,rgba(255,236,170,.95) 0%,rgba(255,236,170,0) 70%);
+           animation:float linear infinite, twinkle ease-in-out infinite; }
+  @keyframes float { from { transform:translateY(0); } to { transform:translateY(-110vh); } }
+  @keyframes twinkle { 0%,100% { opacity:.2; } 50% { opacity:1; } }
+
+  .card { position:relative; z-index:3; background:rgba(255,255,255,.92); padding:30px;
           border-radius:18px; width:340px; text-align:center;
           box-shadow:0 12px 35px rgba(0,0,0,.35); }
   h1 { font-size:24px; color:#0b5d45; margin:0 0 16px; }
@@ -30,14 +35,20 @@
   .pw input { padding-right:40px; width:80%; }
   .eye { position:absolute; right:14px; top:12px; cursor:pointer; user-select:none; font-size:18px; }
   button { padding:10px 18px; margin:6px 4px; border:none; border-radius:8px;
-           background:#1b7f5c; color:#fff; cursor:pointer; }
+           background:#1b7f5c; color:#fff; cursor:pointer;
+           transition:box-shadow .25s, transform .25s; }
+  button:hover { box-shadow:0 0 14px 3px rgba(255,214,120,.85); transform:translateY(-2px); }
   button.alt { background:#7a8f88; }
   #msg { color:#c0392b; min-height:20px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg, .spark { animation:none; }
+  }
 </style>
 </head>
 <body>
-<div class="fall"></div><div class="fall"></div><div class="fall"></div><div class="fall"></div>
-<div class="fall"></div><div class="fall"></div><div class="fall"></div><div class="fall"></div>
+<div class="bg"></div>
+<div class="shade"></div>
 
 <div class="card">
   <h1>Welcome to Wander India</h1>
@@ -68,6 +79,19 @@
 </div>
 
 <script>
+// Floating glow dots
+for (let i = 0; i < 16; i++) {
+  const s = document.createElement("div");
+  const size = 6 + Math.random() * 10;
+  s.className = "spark";
+  s.style.width = s.style.height = size + "px";
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.top = (80 + Math.random() * 30) + "vh";
+  s.style.animationDuration = (12 + Math.random() * 14) + "s, " + (2 + Math.random() * 3) + "s";
+  s.style.animationDelay = (-Math.random() * 20) + "s, 0s";
+  document.body.appendChild(s);
+}
+
 const db = supabase.createClient(
   "https://aefwziwjgjqkapthcefs.supabase.co",
   "sb_publishable_o4YpdQamldbuGgUoPy0f2w_CLv4kjyn"
