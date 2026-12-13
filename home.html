@@ -73,7 +73,7 @@ footer { position:relative; z-index:1; text-align:center; padding:25px; color:#a
 <div class="particles" id="particles"></div>
 
 <header>
-  <h1>Wander India ??</h1>
+  <h1>Wander India &#129517;</h1>
   <div class="user">
     <span id="hello"></span>
     <button class="logout" onclick="logout()">Logout</button>
@@ -82,41 +82,41 @@ footer { position:relative; z-index:1; text-align:center; padding:25px; color:#a
 
 <main>
   <div class="heading">
-    <h2>Choose Your Adventure ?</h2>
+    <h2>Choose Your Adventure &#10024;</h2>
     <p>Three worlds. Endless discoveries. Your journey begins here!</p>
   </div>
 
   <div class="cards">
     <a href="kids.html" class="card kids">
-      <span class="level">? LEVEL 01</span>
-      <h3>?? Kids World</h3>
+      <span class="level">&#11088; LEVEL 01</span>
+      <h3>&#127880; Kids World</h3>
       <p>Enter a magical world of fun, wonders and exciting discoveries!</p>
-      <span class="enter">ENTER WORLD ?</span>
+      <span class="enter">ENTER WORLD &#10140;</span>
     </a>
 
     <a href="adventurous.html" class="card adventure">
-      <span class="level">? LEVEL 02</span>
-      <h3>??? Adventure</h3>
+      <span class="level">&#11088; LEVEL 02</span>
+      <h3>&#127956; Adventure</h3>
       <p>Explore unknown destinations, discover hidden places and take challenges!</p>
-      <span class="enter">START EXPLORING ?</span>
+      <span class="enter">START EXPLORING &#10140;</span>
     </a>
 
     <a href="spiritual.html" class="card spiritual">
-      <span class="level">? LEVEL 03</span>
-      <h3>?? Spiritual World</h3>
+      <span class="level">&#11088; LEVEL 03</span>
+      <h3>&#128725; Spiritual World</h3>
       <p>Discover India's temples, heritage, culture and sacred places!</p>
-      <span class="enter">BEGIN JOURNEY ?</span>
+      <span class="enter">BEGIN JOURNEY &#10140;</span>
     </a>
   </div>
 </main>
 
-<footer>© 2026 Wander India | Explore Beyond Imagination</footer>
+<footer>&copy; 2026 Wander India | Explore Beyond Imagination</footer>
 
 <audio id="bgMusic" loop preload="metadata">
   <source src="fantasy-adventure-bgm.mp3" type="audio/mpeg">
 </audio>
 
-<button class="music-button" id="musicButton" onclick="toggleMusic()">?? Enable Music</button>
+<button class="music-button" id="musicButton" onclick="toggleMusic()">&#127925; Enable Music</button>
 
 <script>
 const u = JSON.parse(sessionStorage.getItem("user") || "null");
@@ -142,6 +142,7 @@ for (let i = 0; i < 35; i++) {
 
 const bgMusic = document.getElementById("bgMusic");
 const musicButton = document.getElementById("musicButton");
+const noteIcon = "\u{1F3B5}";
 bgMusic.volume = 0.22;
 
 async function toggleMusic() {
@@ -154,11 +155,11 @@ async function toggleMusic() {
 }
 
 bgMusic.addEventListener("pause", function () {
-  musicButton.innerText = "?? Enable Music";
+  musicButton.innerText = noteIcon + " Enable Music";
   musicButton.classList.remove("playing");
 });
 bgMusic.addEventListener("play", function () {
-  musicButton.innerText = "?? Music ON";
+  musicButton.innerText = noteIcon + " Music ON";
   musicButton.classList.add("playing");
 });
 
