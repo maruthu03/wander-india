@@ -46,7 +46,7 @@
     <input id="lu" placeholder="User ID"><br>
     <div class="pw">
       <input id="lp" type="password" placeholder="Password">
-      <span class="eye" onclick="toggle('lp', this)">👁</span>
+      <span class="eye" onclick="toggle('lp', this)">??</span>
     </div>
     <button onclick="login()">Login</button>
     <button class="alt" onclick="showNew()">New User</button>
@@ -58,7 +58,7 @@
     <input id="nu" placeholder="User ID"><br>
     <div class="pw">
       <input id="np" type="password" placeholder="Password">
-      <span class="eye" onclick="toggle('np', this)">👁</span>
+      <span class="eye" onclick="toggle('np', this)">??</span>
     </div>
     <button onclick="saveUser()">Save</button>
     <button class="alt" onclick="showLogin()">Back</button>
@@ -78,7 +78,7 @@ function toggle(id, el){
   const f = document.getElementById(id);
   const show = f.type === "password";
   f.type = show ? "text" : "password";
-  el.innerText = show ? "🙈" : "👁";
+  el.innerText = show ? "??" : "??";
 }
 function showNew(){ loginBox.style.display="none"; newBox.style.display="block"; msg(""); }
 function showLogin(){ newBox.style.display="none"; loginBox.style.display="block"; msg(""); }
@@ -98,6 +98,7 @@ async function login(){
   if (error) return msg(error.message);
   if (!data.length) return msg("Wrong user ID or password");
   sessionStorage.setItem("user", JSON.stringify(data[0]));
+  sessionStorage.setItem("music", "on");
   window.location.href = "home.html";
 }
 </script>
