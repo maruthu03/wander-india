@@ -63,7 +63,7 @@ main { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:34
 .world { background:var(--panel); border:1px solid var(--line); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--ink);
   display:flex; flex-direction:column; transition:transform .35s, box-shadow .35s, border-color .35s; }
 .world:hover { transform:translateY(-8px); box-shadow:0 18px 40px rgba(0,0,0,.45), 0 0 22px rgba(242,166,90,.25); border-color:var(--gold); }
-.world .art { height:130px; background-size:cover; background-position:center; }
+.world .art { height:150px; background-color:var(--panel2); background-size:cover; background-position:center; }
 .world .body { padding:18px; }
 .world .meta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:10px; }
 .pill { padding:4px 10px; border-radius:14px; border:1px solid currentColor; font-weight:700; letter-spacing:1px; }
@@ -137,7 +137,7 @@ footer { position:relative; z-index:1; text-align:center; padding:22px; color:#e
 
   <div class="stats">
     <div class="stat"><div class="ic">&#128205;</div><div><small>Places visited</small><b id="sPlaces">0</b><em>across 3 worlds</em></div></div>
-    <div class="stat"><div class="ic">&#128337;</div><div><small>Time exploring</small><b id="sTime">0m</b><em id="sTimeSub">0 sessions so far</em></div></div>
+    <div class="stat"><div class="ic">&#128337;</div><div><small>Time exploring</small><b id="sTime">0m</b><em>on this home page</em></div></div>
     <div class="stat"><div class="ic">&#128278;</div><div><small>Saved places</small><b id="sSaved">0</b><em>for your next trip</em></div></div>
     <div class="stat"><div class="ic" style="background:var(--gold)">&#11088;</div><div><small>Explorer level</small><b id="sLevel" style="font-size:20px">Level 0 &middot; Newcomer</b><div class="bar"><i id="sLevelBar" style="background:var(--gold)"></i></div></div></div>
   </div>
@@ -145,7 +145,7 @@ footer { position:relative; z-index:1; text-align:center; padding:22px; color:#e
   <div class="sec"><h3>Your three worlds</h3><span>Pick one to dive in</span></div>
   <div class="worlds">
     <a href="adventurous.html" class="world adv">
-      <div class="art" style="background-image:url('images/home_page_image/adventure.svg')"></div>
+      <div class="art" style="background-image:url('images/home_page_image/adventure_image.png')"></div>
       <div class="body">
         <div class="meta"><span class="pill">LEVEL 02</span><span id="exAdv">0 / 12 explored</span></div>
         <h4>Adventure World</h4>
@@ -155,7 +155,7 @@ footer { position:relative; z-index:1; text-align:center; padding:22px; color:#e
       </div>
     </a>
     <a href="kids.html" class="world kid">
-      <div class="art" style="background-image:url('images/home_page_image/kids.svg')"></div>
+      <div class="art" style="background-image:url('images/home_page_image/kids_image.png')"></div>
       <div class="body">
         <div class="meta"><span class="pill">LEVEL 01</span><span id="exKid">0 / 10 explored</span></div>
         <h4>Kids World</h4>
@@ -165,7 +165,7 @@ footer { position:relative; z-index:1; text-align:center; padding:22px; color:#e
       </div>
     </a>
     <a href="spiritual.html" class="world spi">
-      <div class="art" style="background-image:url('images/home_page_image/spiritual.svg')"></div>
+      <div class="art" style="background-image:url('images/home_page_image/spiritual_image.png')"></div>
       <div class="body">
         <div class="meta"><span class="pill">LEVEL 03</span><span id="exSpi">0 / 10 explored</span></div>
         <h4>Spiritual World</h4>
@@ -208,9 +208,9 @@ footer { position:relative; z-index:1; text-align:center; padding:22px; color:#e
     <div class="panel">
       <h4>Recommended next</h4>
       <small>Picked from what you explore most</small>
-      <a class="rec" id="rec1" href="adventurous.html"><div class="ic" style="background:var(--adv)">&#127956;</div><div><b>Adventure World</b><small>Treks, rivers and wild trails</small></div></a>
-      <a class="rec" id="rec2" href="spiritual.html"><div class="ic" style="background:var(--spi)">&#128725;</div><div><b>Spiritual World</b><small>Temples, ghats and heritage</small></div></a>
-      <a class="rec" id="rec3" href="kids.html"><div class="ic" style="background:var(--kids)">&#127880;</div><div><b>Kids World</b><small>Parks and play zones</small></div></a>
+      <a class="rec" href="adventurous.html"><div class="ic" style="background:var(--adv)">&#127956;</div><div><b>Adventure World</b><small>Treks, rivers and wild trails</small></div></a>
+      <a class="rec" href="spiritual.html"><div class="ic" style="background:var(--spi)">&#128725;</div><div><b>Spiritual World</b><small>Temples, ghats and heritage</small></div></a>
+      <a class="rec" href="kids.html"><div class="ic" style="background:var(--kids)">&#127880;</div><div><b>Kids World</b><small>Parks and play zones</small></div></a>
     </div>
   </div>
 </main>
@@ -226,12 +226,53 @@ const u = JSON.parse(sessionStorage.getItem("user") || "null");
 if (!u) { window.location.href = "index.html"; }
 else { document.getElementById("hello").innerText = "Welcome, " + u.name; }
 
-function logout() {
+const db = supabase.createClient(
+  "https://aefwziwjgjqkapthcefs.supabase.co",
+  "sb_publishable_o4YpdQamldbuGgUoPy0f2w_CLv4kjyn"
+);
+const $ = id => document.getElementById(id);
+
+// ---------- Time spent on this home page, saved to usage_seconds ----------
+let visibleSince = document.hidden ? null : Date.now();
+let pendingMs = 0;
+
+function collectTime() {
+  if (visibleSince !== null) {
+    pendingMs += Date.now() - visibleSince;
+    visibleSince = Date.now();
+  }
+}
+
+async function saveTime() {
+  if (!u) return;
+  collectTime();
+  const secs = Math.floor(pendingMs / 1000);
+  if (secs < 1) return;
+  pendingMs -= secs * 1000;
+  const { data, error } = await db.from("users")
+    .select("usage_seconds").eq("user_id", u.user_id).single();
+  if (error || !data) { pendingMs += secs * 1000; return; }
+  const { error: upErr } = await db.from("users")
+    .update({ usage_seconds: (data.usage_seconds || 0) + secs })
+    .eq("user_id", u.user_id);
+  if (upErr) pendingMs += secs * 1000;
+}
+
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) { collectTime(); visibleSince = null; saveTime(); }
+  else { visibleSince = Date.now(); }
+});
+window.addEventListener("pagehide", saveTime);
+setInterval(saveTime, 30000);
+
+async function logout() {
+  await saveTime();
   sessionStorage.removeItem("user");
   sessionStorage.removeItem("music");
   window.location.href = "index.html";
 }
 
+// ---------- Particles ----------
 const particleBox = document.getElementById("particles");
 for (let i = 0; i < 30; i++) {
   const p = document.createElement("div");
@@ -243,44 +284,55 @@ for (let i = 0; i < 30; i++) {
   particleBox.appendChild(p);
 }
 
-// ---------- Supabase: load time spent per world ----------
-const db = supabase.createClient(
-  "https://aefwziwjgjqkapthcefs.supabase.co",
-  "sb_publishable_o4YpdQamldbuGgUoPy0f2w_CLv4kjyn"
-);
-
-func_fmt = null;
+// ---------- Load dashboard numbers ----------
 function fmt(sec) {
   sec = Math.max(0, Math.floor(sec || 0));
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
   if (h > 0) return h + "h " + m + "m";
-  return m + "m";
+  if (m > 0) return m + "m";
+  return sec + "s";
 }
-const $ = id => document.getElementById(id);
+
+// Live clock for Time exploring: usage_seconds from Supabase + seconds spent here
+let baseSeconds = 0;
+let clockStarted = false;
+let liveStart = Date.now();
+function showLive() {
+  const extra = Math.floor((Date.now() - liveStart) / 1000);
+  $("sTime").innerText = fmt(baseSeconds + extra);
+}
+function startLiveClock() {
+  if (clockStarted) return;
+  clockStarted = true;
+  liveStart = Date.now();
+  showLive();
+  setInterval(showLive, 1000);
+}
 
 async function loadDashboard() {
   if (!u) return;
   const { data, error } = await db.from("users")
-    .select("kids_page,adventure_page,spiritual_page")
+    .select("usage_seconds,kids_page,adventure_page,spiritual_page")
     .eq("user_id", u.user_id).single();
   if (error || !data) return;
 
   const kid = data.kids_page || 0;
   const adv = data.adventure_page || 0;
   const spi = data.spiritual_page || 0;
+  const app = data.usage_seconds || 0;
   const total = kid + adv + spi;
   const pct = v => total ? Math.round(v * 100 / total) : 0;
   const maxV = Math.max(kid, adv, spi, 1);
 
-  $("sTime").innerText = fmt(total);
+  baseSeconds = app;
+  startLiveClock();
   $("tAdv").innerText = fmt(adv);
   $("tKid").innerText = fmt(kid);
   $("tSpi").innerText = fmt(spi);
   $("hAdv").style.width = (adv * 100 / maxV) + "%";
   $("hKid").style.width = (kid * 100 / maxV) + "%";
   $("hSpi").style.width = (spi * 100 / maxV) + "%";
-
   $("lAdv").innerText = pct(adv) + "%";
   $("lKid").innerText = pct(kid) + "%";
   $("lSpi").innerText = pct(spi) + "%";
@@ -290,19 +342,17 @@ async function loadDashboard() {
     $("donut").style.background =
       "conic-gradient(var(--adv) 0 " + a + "%, var(--kids) " + a + "% " + (a + k) + "%, var(--spi) " + (a + k) + "% 100%)";
     const top = Math.max(adv, kid, spi);
-    const name = top === adv ? "Adventurer" : top === kid ? "Playful Explorer" : "Seeker";
     $("dPct").innerText = pct(top) + "%";
-    $("dName").innerText = name;
-
-    const hours = total / 3600;
-    const lvl = hours >= 20 ? [3, "Trailblazer"] : hours >= 5 ? [2, "Wanderer"] : hours >= 1 ? [1, "Explorer"] : [0, "Newcomer"];
-    $("sLevel").innerHTML = "Level " + lvl[0] + " &middot; " + lvl[1];
-    $("sLevelBar").style.width = Math.min(100, hours * 5) + "%";
-
+    $("dName").innerText = top === adv ? "Adventurer" : top === kid ? "Playful Explorer" : "Seeker";
     const best = top === adv ? ["Adventure World", "adventurous.html"] : top === kid ? ["Kids World", "kids.html"] : ["Spiritual World", "spiritual.html"];
     $("resumeText").innerText = best[0];
     $("resumeLink").href = best[1];
   }
+
+  const hours = app / 3600;
+  const lvl = hours >= 20 ? [3, "Trailblazer"] : hours >= 5 ? [2, "Wanderer"] : hours >= 1 ? [1, "Explorer"] : [0, "Newcomer"];
+  $("sLevel").innerHTML = "Level " + lvl[0] + " &middot; " + lvl[1];
+  $("sLevelBar").style.width = Math.min(100, hours * 5) + "%";
 }
 loadDashboard();
 
