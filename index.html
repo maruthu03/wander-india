@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kumari Kandam Trails</title>
+<link rel="icon" type="image/svg+xml" href="images/index_page_image/kumari_kandam_trails_logo.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
@@ -16,7 +17,7 @@
   }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center;
-         justify-content:center; gap:36px; padding:48px 20px;
+         justify-content:center; gap:32px; padding:48px 20px;
          font-family:"Segoe UI",Arial,sans-serif; overflow-x:hidden; background:var(--teal-deep); color:var(--ink); }
 
   /* Background image with slow zoom */
@@ -36,13 +37,15 @@
   @keyframes float { from { transform:translateY(0); } to { transform:translateY(-110vh); } }
   @keyframes twinkle { 0%,100% { opacity:.2; } 50% { opacity:1; } }
 
-  /* Big title */
+  /* Logo + title */
   .hero { position:relative; z-index:3; text-align:center; max-width:900px; }
-  .hero h1 { margin:0; font-size:clamp(32px,5vw,56px); line-height:1.05; font-weight:800;
+  .logo { display:block; width:clamp(88px,12vw,128px); height:auto; margin:0 auto 18px;
+          filter:drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+  .hero h1 { margin:0; font-size:clamp(32px,5vw,56px); line-height:1.1; font-weight:800;
              letter-spacing:.01em; color:#fff6e8;
              text-shadow:0 4px 30px rgba(8,36,38,.7), 0 0 60px rgba(242,166,90,.35); }
   .hero h1 span { color:var(--gold); }
-  .hero .tag { margin:16px 0 0; font-size:clamp(16px,2.2vw,24px); font-style:italic;
+  .hero .tag { margin:14px 0 0; font-size:clamp(15px,2vw,22px); font-style:italic;
                letter-spacing:.06em; color:var(--ink); text-shadow:0 2px 14px rgba(8,36,38,.8); }
 
   /* Glass card */
@@ -84,6 +87,7 @@
 <div class="shade"></div>
 
 <div class="hero">
+  <img class="logo" src="images/index_page_image/kumari_kandam_trails_logo.svg" alt="Kumari Kandam Trails logo">
   <h1>Kumari Kandam <span>Trails</span></h1>
   <p class="tag">Where belief becomes a journey</p>
 </div>
@@ -171,5 +175,3 @@ async function login(){
 </script>
 </body>
 </html>
-
- 
