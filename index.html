@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wander India</title>
+<title>Kumari Kandam Trails</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
-         font-family:Arial,sans-serif; overflow:hidden; background:#0b2a20; }
+  :root {
+    --teal-deep:#0c3436;
+    --teal:#2c6e70;
+    --gold:#f2a65a;
+    --gold-hover:#ffc27d;
+    --ink:#f4efe6;
+    --muted:#c9d9d3;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center;
+         justify-content:center; gap:36px; padding:48px 20px;
+         font-family:"Segoe UI",Arial,sans-serif; overflow-x:hidden; background:var(--teal-deep); color:var(--ink); }
 
   /* Background image with slow zoom */
   .bg { position:fixed; inset:0; z-index:0;
@@ -15,31 +25,54 @@
         animation:zoom 22s ease-in-out infinite alternate; }
   @keyframes zoom { from { transform:scale(1); } to { transform:scale(1.1); } }
 
-  /* Dark shade so the card and text stay readable */
+  /* Teal shade (top and bottom darker) so text stays readable */
   .shade { position:fixed; inset:0; z-index:1;
-           background:linear-gradient(180deg,rgba(4,20,14,.55) 0%,rgba(4,20,14,.35) 50%,rgba(4,20,14,.65) 100%); }
+           background:linear-gradient(180deg,rgba(8,36,38,.55) 0%,rgba(8,36,38,.15) 45%,rgba(8,36,38,.75) 100%); }
 
   /* Floating glow dots */
   .spark { position:fixed; z-index:2; border-radius:50%; pointer-events:none;
-           background:radial-gradient(circle,rgba(255,236,170,.95) 0%,rgba(255,236,170,0) 70%);
+           background:radial-gradient(circle,rgba(255,214,150,.95) 0%,rgba(255,214,150,0) 70%);
            animation:float linear infinite, twinkle ease-in-out infinite; }
   @keyframes float { from { transform:translateY(0); } to { transform:translateY(-110vh); } }
   @keyframes twinkle { 0%,100% { opacity:.2; } 50% { opacity:1; } }
 
-  .card { position:relative; z-index:3; background:rgba(255,255,255,.92); padding:30px;
-          border-radius:18px; width:340px; text-align:center;
-          box-shadow:0 12px 35px rgba(0,0,0,.35); }
-  h1 { font-size:24px; color:#0b5d45; margin:0 0 16px; }
-  input { width:90%; padding:10px; margin:6px 0; border:1px solid #bbb; border-radius:8px; }
+  /* Big title */
+  .hero { position:relative; z-index:3; text-align:center; max-width:900px; }
+  .hero h1 { margin:0; font-size:clamp(40px,8vw,88px); line-height:1.05; font-weight:800;
+             letter-spacing:.01em; color:#fff6e8;
+             text-shadow:0 4px 30px rgba(8,36,38,.7), 0 0 60px rgba(242,166,90,.35); }
+  .hero h1 span { color:var(--gold); }
+  .hero .tag { margin:16px 0 0; font-size:clamp(16px,2.2vw,24px); font-style:italic;
+               letter-spacing:.06em; color:var(--ink); text-shadow:0 2px 14px rgba(8,36,38,.8); }
+
+  /* Glass card */
+  .card { position:relative; z-index:3; width:100%; max-width:440px; padding:36px 34px 30px;
+          border-radius:24px; text-align:center;
+          background:rgba(10,46,48,.62); border:1px solid rgba(255,214,150,.35);
+          backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+          box-shadow:0 20px 60px rgba(0,0,0,.45); }
+  .card h2 { margin:0 0 22px; font-size:26px; font-weight:700; color:#fff6e8; }
+
+  input { display:block; width:100%; padding:14px 16px; margin:10px 0; font-size:16px;
+          color:#10302f; background:rgba(255,248,236,.95);
+          border:2px solid transparent; border-radius:12px; outline:none; }
+  input::placeholder { color:#5f7873; }
+  input:focus { border-color:var(--gold); box-shadow:0 0 0 4px rgba(242,166,90,.25); }
   .pw { position:relative; }
-  .pw input { padding-right:40px; width:80%; }
-  .eye { position:absolute; right:14px; top:12px; cursor:pointer; user-select:none; font-size:18px; }
-  button { padding:10px 18px; margin:6px 4px; border:none; border-radius:8px;
-           background:#1b7f5c; color:#fff; cursor:pointer;
-           transition:box-shadow .25s, transform .25s; }
-  button:hover { box-shadow:0 0 14px 3px rgba(255,214,120,.85); transform:translateY(-2px); }
-  button.alt { background:#7a8f88; }
-  #msg { color:#c0392b; min-height:20px; }
+  .pw input { padding-right:48px; }
+  .eye { position:absolute; right:14px; top:50%; transform:translateY(-50%);
+         cursor:pointer; user-select:none; font-size:20px; }
+
+  .row { display:flex; gap:12px; margin-top:18px; }
+  button { flex:1; padding:14px 18px; border:none; border-radius:12px; font-size:16px; font-weight:700;
+           background:var(--gold); color:#2a1a08; cursor:pointer; letter-spacing:.03em;
+           transition:box-shadow .25s, transform .25s, background .25s; }
+  button:hover { background:var(--gold-hover); box-shadow:0 0 22px 4px rgba(255,194,125,.55); transform:translateY(-2px); }
+  button:focus-visible { outline:3px solid #fff6e8; outline-offset:2px; }
+  button.alt { background:transparent; color:var(--ink); border:2px solid rgba(255,246,232,.6); }
+  button.alt:hover { background:rgba(255,246,232,.14); box-shadow:none; }
+
+  #msg { min-height:22px; margin:16px 0 0; color:#ffc2a8; font-size:15px; }
 
   @media (prefers-reduced-motion: reduce) {
     .bg, .spark { animation:none; }
@@ -50,29 +83,38 @@
 <div class="bg"></div>
 <div class="shade"></div>
 
+<div class="hero">
+  <h1>Kumari Kandam <span>Trails</span></h1>
+  <p class="tag">Where belief becomes a journey</p>
+</div>
+
 <div class="card">
-  <h1>Welcome to Wander India</h1>
+  <h2 id="ct">Sign in to your journey</h2>
 
   <div id="loginBox">
-    <input id="lu" placeholder="User ID"><br>
+    <input id="lu" placeholder="User ID" autocomplete="username">
     <div class="pw">
-      <input id="lp" type="password" placeholder="Password">
-      <span class="eye" onclick="toggle('lp', this)">&#128065;</span>
+      <input id="lp" type="password" placeholder="Password" autocomplete="current-password">
+      <span class="eye" role="button" aria-label="Show or hide password" onclick="toggle('lp', this)">&#128065;</span>
     </div>
-    <button onclick="login()">Login</button>
-    <button class="alt" onclick="showNew()">New User</button>
+    <div class="row">
+      <button onclick="login()">Login</button>
+      <button class="alt" onclick="showNew()">New User</button>
+    </div>
   </div>
 
   <div id="newBox" style="display:none">
-    <input id="nn" placeholder="Name"><br>
-    <input id="na" type="number" placeholder="Age"><br>
-    <input id="nu" placeholder="User ID"><br>
+    <input id="nn" placeholder="Name">
+    <input id="na" type="number" placeholder="Age">
+    <input id="nu" placeholder="User ID">
     <div class="pw">
       <input id="np" type="password" placeholder="Password">
-      <span class="eye" onclick="toggle('np', this)">&#128065;</span>
+      <span class="eye" role="button" aria-label="Show or hide password" onclick="toggle('np', this)">&#128065;</span>
     </div>
-    <button onclick="saveUser()">Save</button>
-    <button class="alt" onclick="showLogin()">Back</button>
+    <div class="row">
+      <button onclick="saveUser()">Save</button>
+      <button class="alt" onclick="showLogin()">Back</button>
+    </div>
   </div>
 
   <p id="msg"></p>
@@ -97,6 +139,7 @@ const db = supabase.createClient(
   "sb_publishable_o4YpdQamldbuGgUoPy0f2w_CLv4kjyn"
 );
 const msg = t => document.getElementById("msg").innerText = t;
+const title = t => document.getElementById("ct").innerText = t;
 
 function toggle(id, el){
   const f = document.getElementById(id);
@@ -104,15 +147,15 @@ function toggle(id, el){
   f.type = show ? "text" : "password";
   el.innerText = show ? "\u{1F648}" : "\u{1F441}";
 }
-function showNew(){ loginBox.style.display="none"; newBox.style.display="block"; msg(""); }
-function showLogin(){ newBox.style.display="none"; loginBox.style.display="block"; msg(""); }
+function showNew(){ loginBox.style.display="none"; newBox.style.display="block"; title("Begin your journey"); msg(""); }
+function showLogin(){ newBox.style.display="none"; loginBox.style.display="block"; title("Sign in to your journey"); msg(""); }
 
 async function saveUser(){
   const { error } = await db.from("users").insert({
     name: nn.value, age: Number(na.value), user_id: nu.value, password: np.value
   });
   if (error) msg(error.code === "23505" ? "User ID already taken" : error.message);
-  else { msg("Saved. You can login now."); showLogin(); }
+  else { showLogin(); msg("Saved. You can login now."); }
 }
 
 async function login(){
